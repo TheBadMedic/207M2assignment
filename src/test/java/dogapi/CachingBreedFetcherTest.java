@@ -10,13 +10,18 @@ class CachingBreedFetcherTest {
     void testCachingAvoidsRedundantCalls() {
         BreedFetcherForLocalTesting mock = new BreedFetcherForLocalTesting();
         CachingBreedFetcher cachingFetcher = new CachingBreedFetcher(mock);
+        try {
+            List<String> firstCall = cachingFetcher.getSubBreeds("hound");
+            List<String> secondCall = cachingFetcher.getSubBreeds("hound");
 
-        List<String> firstCall = cachingFetcher.getSubBreeds("hound");
-        List<String> secondCall = cachingFetcher.getSubBreeds("hound");
 
-        assertEquals(List.of("afghan", "basset"), firstCall);
-        assertEquals(firstCall, secondCall);
-        assertEquals(1, mock.getCallCount(), "Fetcher should only be called once due to caching");
+            assertEquals(List.of("afghan", "basset"), firstCall);
+            assertEquals(firstCall, secondCall);
+            assertEquals(1, mock.getCallCount(), "Fetcher should only be called once due to caching");
+        }
+        catch(BreedFetcher.BreedNotFoundException e){
+            fail();
+        }
     }
 
     @Test
@@ -43,13 +48,17 @@ class CachingBreedFetcherTest {
     void testCachingAvoidsRedundantCallsCheckCallsMade() {
         BreedFetcherForLocalTesting mock = new BreedFetcherForLocalTesting();
         CachingBreedFetcher cachingFetcher = new CachingBreedFetcher(mock);
-
+try{
         cachingFetcher.getSubBreeds("hound");
         cachingFetcher.getSubBreeds("hound");
 
         assertEquals(1, cachingFetcher.getCallsMade(),
                 "Fetcher should only be called once due to caching. " +
                 "Make sure that your implementation is recording how many calls have been made!");
+    }
+        catch(BreedFetcher.BreedNotFoundException e){
+        fail();
+    }
     }
 
     @Test

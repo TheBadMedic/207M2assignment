@@ -5,6 +5,7 @@ import okhttp3.Request;
 import okhttp3.Response;
 import org.json.JSONArray;
 import org.json.JSONObject;
+import org.json.JSONException;
 
 import java.io.IOException;
 import java.util.*;
@@ -24,12 +25,30 @@ public class DogApiBreedFetcher implements BreedFetcher {
      * @throws BreedNotFoundException if the breed does not exist (or if the API call fails for any reason)
      */
     @Override
-    public List<String> getSubBreeds(String breed) {
-        // TODO Task 1: Complete this method based on its provided documentation
-        //      and the documentation for the dog.ceo API. You may find it helpful
-        //      to refer to the examples of using OkHttpClient from the last lab,
-        //      as well as the code for parsing JSON responses.
-        // return statement included so that the starter code can compile and run.
-        return new ArrayList<>();
+    public List<String> getSubBreeds(String breed) throws BreedFetcher.BreedNotFoundException{
+
+        final String url = "https://dog.ceo/api/breed/" + breed + "/list";
+        final Request request = new Request.Builder()
+                .url(url)
+                .build();
+        ArrayList<String> subbreeds = new ArrayList<>();
+        try {
+            final Response response = client.newCall(request).execute();
+            final JSONObject responseBody = new JSONObject(response.body().string());
+
+            if (responseBody.getString("status").equals("success")) {
+                final JSONArray JSONsubbreeds = responseBody.getJSONArray("message");
+                for(int i = 0; i < JSONsubbreeds.length(); i++){
+                    subbreeds.add(JSONsubbreeds.getString(i));
+                }
+                return subbreeds;
+            }
+            else {
+                throw new BreedFetcher.BreedNotFoundException("Breed " + breed + " not found.");
+            }
+        }
+        catch (IOException | JSONException event) {
+            throw new RuntimeException(event);
+        }
     }
 }
